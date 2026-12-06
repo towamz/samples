@@ -1,7 +1,10 @@
 # samples
 # はじめに
-ポートフォリオ用リポジトリです。
+業務の効率化を目的に作った、小さなツールのサンプル集です。
 掲載のコードは自由にご利用ください。
+
+## ライセンス・作者
+[MIT License](LICENSE) です。
 
 **開発者**:towamz(トワムズ)
 
@@ -12,4 +15,3 @@
 - **Python**
 - **PowerShell**
 - **HTML + JavaScript**
-- **Flutter**
