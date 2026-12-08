@@ -275,7 +275,10 @@ Private Function CopySheets(ByVal filePaths As Collection, ByRef copyCount As Lo
 
     For Each filePath In filePaths
 
-        If Not GetOpenBook(filePath) Is Nothing Then
+        '直接指定モードでも、Excelの一時ファイルは対象外にする
+        If Left(FSO.GetFileName(CStr(filePath)), 2) = "~$" Then
+            Debug.Print "Excel一時ファイルは対象外:" & filePath
+        ElseIf Not GetOpenBook(filePath) Is Nothing Then
             'すでに開いているブックは、閉じてしまわないよう対象外にして、失敗として記録する
             Debug.Print "すでに開いているファイル名:" & filePath
             failedPaths.Add filePath

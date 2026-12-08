@@ -1,56 +1,48 @@
-# BookMerger(VBA版)
+# BookMerger（VBA版）
 
-フォルダにある複数のExcelブックから、指定した名前のシートを集めて、1つのブックにまとめる VBA のクラスです。
+複数のExcelブックに分散した指定シートを、Excel VBAで1つのブックにまとめます。
 
-仕様の全体は、[共通のREADME](../README.md)を参照してください。このページでは、VBA版の使い方を説明します。
-
-<!-- TODO: デモ動画(YouTube)のサムネイルとリンクを入れる
-## デモ動画
-
-[![BookMerger VBA版のデモ](https://img.youtube.com/vi/動画ID/hqdefault.jpg)](https://www.youtube.com/watch?v=動画ID)
--->
-
-<!-- TODO: 実行前(フォルダの中身)と実行後(ブック名のシートが並んだ状態)の画像を入れる
-![実行前](docs/images/before.png)
-![実行後](docs/images/after.png)
--->
+仕様の全体は[共通のREADME](../README.md)を参照してください。以下はVBA版のセットアップと使い方です。
 
 ## 動作環境
 
-- Windows 版の Excel(デスクトップ版)
-  - ファイルの検索などに `Scripting.FileSystemObject` を使っているため、Mac では動きません。
-- マクロを有効にして使います。
-- 動作を確認した環境: <!-- TODO: Excel のバージョンを書く -->
+- Windows版Microsoft Excel（デスクトップ版）
+- マクロを有効にした`.xlsm`ブック
+- Excelのファイル検索に`Scripting.FileSystemObject`を使用
+- 動作確認後、確認したExcelバージョンを記載します
+
+実行例とサンプルデータの詳細は下記の使い方を参照してください。
 
 ## 入手方法
 
-### 試すだけの場合
+### ソースから試す場合
 
-[Releases](https://github.com/towamz/samples/releases) から zip をダウンロードします。デモ用のブック(`BookMerger_Demo.xlsm`)と、ダミーのデータ(`sample-data/`)が入っています。
+1. このリポジトリをダウンロードするか、クローンします。
+2. `BookMerger/vba/` の `BookMerger.cls` をExcelのVBEへインポートします。
+3. 同フォルダの `BookMergerRun.bas` をインポートします。
+4. `BookMergerRun` の `RunBookMerger` を実行します。
 
-1. zip を展開します。フォルダの並びは、そのまま保ってください。
-2. 展開した `BookMerger_Demo.xlsm` を右クリックして、「プロパティ」を開き、「許可する」にチェックを入れます(ダウンロードしたファイルは、ブロックされているため)。
-3. ブックを開いて、マクロを有効にします。
-4. `Module_Demo` の `Demo` を実行します。
+デモ用ブックを作成する場合は、インポート先のブックをマクロ有効ブック(`.xlsm`)として保存してください。
 
 ### 自分のブックに取り込む場合
 
-1. VBE(`Alt + F11`)を開きます。
-2. 「ファイル」→「ファイルのインポート」で、`BookMerger.cls` を取り込みます。使い方のサンプル(`Module_Demo.bas`)も、同じように取り込めます。
+1. VBE（`Alt + F11`）を開きます。
+2. 「ファイル」→「ファイルのインポート」で、`BookMerger.cls` を取り込みます。
+3. 必要に応じて `BookMergerRun.bas` もインポートします。
 
-ソースファイルの文字コードは、Shift-JIS(VBE の標準)です。テキストエディタで開くときは、文字コードを指定してください。
+ソースファイルの文字コードはShift-JIS（VBEの標準）です。テキストエディタで開く場合は文字コードを指定してください。
 
 ## 使い方
 
 ```vba
-Sub Demo()
-    Dim BM As New BookMerger
+Sub RunBookMerger()
+    Dim BMR As New BookMerger
 
-    BM.TargetFolderPath = "..\sample-data"    'このブックのフォルダからの相対パス
-    BM.FilePattern = "*.xlsx"
-    BM.WsDataName = "データ"
-    BM.WbMergePath = "取りまとめ.xlsx"         'このブックと同じフォルダに作成する
-    BM.MergeSheets
+    BMR.TargetFolderPath = "..\sample-data"    'このブックのフォルダからの相対パス
+    BMR.FilePattern = "*.xlsx"
+    BMR.WsDataName = "データ"
+    BMR.WbMergePath = "取りまとめ.xlsx"         'このブックと同じフォルダに作成する
+    BMR.MergeSheets
 End Sub
 ```
 
@@ -63,16 +55,16 @@ End Sub
 フォルダを検索する代わりに、フルパスを入れた `Collection` を渡せます。
 
 ```vba
-Sub Demo_Paths()
-    Dim BM As New BookMerger
+Sub RunBookMergerFromPaths()
+    Dim BMR As New BookMerger
     Dim paths As New Collection
 
     paths.Add "C:\work\data\売上_東京.xlsx"
     paths.Add "C:\work\data\売上_大阪.xlsx"
 
-    Set BM.TargetFilePathsCollection = paths    'Collectionは Set で代入する
-    BM.WsDataName = "データ"
-    BM.MergeSheets
+    Set BMR.TargetFilePathsCollection = paths    'Collectionは Set で代入する
+    BMR.WsDataName = "データ"
+    BMR.MergeSheets
 End Sub
 ```
 
@@ -104,7 +96,7 @@ End Sub
 paths.Add "C:\work\data\売上_東京.xlsx"
 ```
 
-出力された `paths.Add` の行を、上の「ファイルを直接指定する場合」の `Demo_Paths` に貼り付ければ、失敗したファイルだけをやり直せます。
+出力された `paths.Add` の行を、上の「ファイルを直接指定する場合」の `RunBookMergerFromPaths` に貼り付ければ、失敗したファイルだけをやり直せます。
 
 指定した名前のシートがないブックは、失敗には含まれません。「対象シートなし」とだけ、ログに出力されます。
 
@@ -136,7 +128,7 @@ paths.Add "C:\work\data\売上_東京.xlsx"
 vba/
 ├─ README.md          このファイル
 ├─ BookMerger.cls     本体(クラスモジュール)
-├─ Module_Demo.bas    使い方のサンプル
+├─ BookMergerRun.bas  実行例(標準モジュール)
 └─ docs/images/       説明用の画像
 ```
 
