@@ -106,14 +106,14 @@ End Sub
 
 Private Sub ILogger_WriteMessage(ByVal Message As String)
     EnsurePrepared
-    this.TargetWorksheet.Cells(this.NextRow, 1).Value = Message
+    this.TargetWorksheet.Cells(this.NextRow, 1).Value = State.FormatElapsedPrefix() & Message
     this.NextRow = this.NextRow + 1
 End Sub
 
 Private Sub ILogger_WriteCountedMessage(Optional ByVal Message As String = "", Optional ByVal CounterIndex As Long = 0)
     EnsurePrepared
     State.IncrementCounter CounterIndex
-    this.TargetWorksheet.Cells(this.NextRow, 1).Value = State.FormatCounter(CounterIndex) & ":" & State.ResolveMessage(Message, CounterIndex)
+    this.TargetWorksheet.Cells(this.NextRow, 1).Value = State.FormatElapsedPrefix() & State.FormatCounter(CounterIndex) & ":" & State.ResolveMessage(Message, CounterIndex)
     this.NextRow = this.NextRow + 1
 End Sub
 
@@ -124,12 +124,26 @@ Private Sub ILogger_WriteTimestamp(ByVal Label As String)
 End Sub
 
 Private Sub ILogger_WriteStartTimestamp()
-    ILogger_WriteTimestamp State.StartLabel
+    EnsurePrepared
+    this.TargetWorksheet.Cells(this.NextRow, 1).Value = State.FormatTimestamp(State.StartLabel)
+    this.NextRow = this.NextRow + 1
 End Sub
 
 Private Sub ILogger_WriteEndTimestamp()
     ILogger_WriteTimestamp State.EndLabel
 End Sub
+
+Private Property Get ILogger_StartTimestamp() As Date
+    ILogger_StartTimestamp = State.StartTimestamp
+End Property
+
+Private Function ILogger_GetElapsedSeconds() As Double
+    ILogger_GetElapsedSeconds = State.GetElapsedSeconds()
+End Function
+
+Private Function ILogger_FormatElapsedTime() As String
+    ILogger_FormatElapsedTime = State.FormatElapsedTime()
+End Function
 
 '-------- Public wrapper methods --------
 Public Sub Prepare()
@@ -171,4 +185,16 @@ End Function
 
 Public Function GetCounterMessage(ByVal CounterIndex As Long) As String
     GetCounterMessage = State.GetCounterMessage(CounterIndex)
+End Function
+
+Public Property Get StartTimestamp() As Date
+    StartTimestamp = State.StartTimestamp
+End Property
+
+Public Function GetElapsedSeconds() As Double
+    GetElapsedSeconds = State.GetElapsedSeconds()
+End Function
+
+Public Function FormatElapsedTime() As String
+    FormatElapsedTime = State.FormatElapsedTime()
 End Function

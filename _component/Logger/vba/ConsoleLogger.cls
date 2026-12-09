@@ -69,12 +69,12 @@ Private Sub ILogger_Dispose(Optional ByVal KeepCounterLabels As Boolean = False,
 End Sub
 
 Private Sub ILogger_WriteMessage(ByVal Message As String)
-    Debug.Print Message
+    Debug.Print State.FormatElapsedPrefix() & Message
 End Sub
 
 Private Sub ILogger_WriteCountedMessage(Optional ByVal Message As String = "", Optional ByVal CounterIndex As Long = 0)
     State.IncrementCounter CounterIndex
-    Debug.Print State.FormatCounter(CounterIndex) & ":" & State.ResolveMessage(Message, CounterIndex)
+    Debug.Print State.FormatElapsedPrefix() & State.FormatCounter(CounterIndex) & ":" & State.ResolveMessage(Message, CounterIndex)
 End Sub
 
 Private Sub ILogger_WriteTimestamp(ByVal Label As String)
@@ -82,7 +82,7 @@ Private Sub ILogger_WriteTimestamp(ByVal Label As String)
 End Sub
 
 Private Sub ILogger_WriteStartTimestamp()
-    ILogger_WriteTimestamp State.StartLabel
+    Debug.Print State.FormatTimestamp(State.StartLabel)
 End Sub
 
 Private Sub ILogger_WriteEndTimestamp()
@@ -140,6 +140,30 @@ End Property
 Private Property Let ILogger_DefaultMessage(ByVal Value As String)
     State.DefaultMessage = Value
 End Property
+
+Private Property Get ILogger_StartTimestamp() As Date
+    ILogger_StartTimestamp = State.StartTimestamp
+End Property
+
+Private Function ILogger_GetElapsedSeconds() As Double
+    ILogger_GetElapsedSeconds = State.GetElapsedSeconds()
+End Function
+
+Private Function ILogger_FormatElapsedTime() As String
+    ILogger_FormatElapsedTime = State.FormatElapsedTime()
+End Function
+
+Public Property Get StartTimestamp() As Date
+    StartTimestamp = State.StartTimestamp
+End Property
+
+Public Function GetElapsedSeconds() As Double
+    GetElapsedSeconds = State.GetElapsedSeconds()
+End Function
+
+Public Function FormatElapsedTime() As String
+    FormatElapsedTime = State.FormatElapsedTime()
+End Function
 
 '-------- Public wrapper methods --------
 Public Sub Prepare()

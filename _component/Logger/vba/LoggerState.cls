@@ -17,6 +17,7 @@ Private Type TLoggerState
     DefaultMessage As String
     StartLabel As String
     EndLabel As String
+    StartTimestamp As Date
 End Type
 
 Private this As TLoggerState
@@ -28,6 +29,7 @@ Private Sub Class_Initialize()
     this.DefaultMessage = DEFAULT_MESSAGE
     this.StartLabel = DEFAULT_START_LABEL
     this.EndLabel = DEFAULT_END_LABEL
+    this.StartTimestamp = 0
     ResetCounters
 End Sub
 
@@ -111,9 +113,14 @@ Public Property Let DefaultMessage(ByVal Value As String)
     this.DefaultMessage = Value
 End Property
 
+Public Property Get StartTimestamp() As Date
+    StartTimestamp = this.StartTimestamp
+End Property
+
 Public Sub Prepare()
     If this.IsPrepared Then Exit Sub
     ResetCounters
+    this.StartTimestamp = Now
     this.IsPrepared = True
 End Sub
 
@@ -124,6 +131,7 @@ Public Sub Dispose(Optional ByVal KeepCounterLabels As Boolean = False, Optional
     If Not KeepCounterMessages Then ClearCounterMessages
 
     this.IsPrepared = False
+    this.StartTimestamp = 0
 End Sub
 
 Private Sub ClearCounterLabels()
@@ -195,8 +203,12 @@ Public Function FormatCounter(ByVal CounterIndex As Long) As String
     FormatCounter = "[" & counterLabel & "]" & Format$(this.Counters(CounterIndex), formatString)
 End Function
 
-Public Function FormatTimestamp(ByVal Label As String) As String
+Public Function FormatTimestamp(ByVal Label As String, Optional ByVal IncludeElapsedTime As Boolean = True) As String
     FormatTimestamp = Label & ":" & Format$(Now, this.TimestampFormat)
+
+    If IncludeElapsedTime Then
+        FormatTimestamp = FormatElapsedPrefix() & FormatTimestamp
+    End If
 End Function
 
 Public Sub ResetCounters()
@@ -250,4 +262,33 @@ Public Function ResolveMessage(Optional ByVal Message As String = "", Optional B
     Else
         ResolveMessage = this.DefaultMessage
     End If
+End Function
+
+Public Function GetElapsedSeconds() As Double
+    If Not this.IsPrepared Then
+        Err.Raise vbObjectError + 1008, "LoggerState.GetElapsedSeconds", "Prepareを呼び出してから経過時間を取得してください。"
+    End If
+
+    GetElapsedSeconds = (CDbl(Now) - CDbl(this.StartTimestamp)) * 86400#
+End Function
+
+Public Function FormatElapsedTime() As String
+    Dim elapsedSeconds As Double
+    Dim hours As Long
+    Dim minutes As Long
+    Dim seconds As Long
+
+    elapsedSeconds = GetElapsedSeconds()
+    hours = Fix(elapsedSeconds / 3600#)
+    elapsedSeconds = elapsedSeconds - (hours * 3600#)
+    minutes = Fix(elapsedSeconds / 60#)
+    seconds = Fix(elapsedSeconds - (minutes * 60#))
+
+    FormatElapsedTime = Right$("0" & CStr(hours), 2) & ":" & _
+                        Right$("0" & CStr(minutes), 2) & ":" & _
+                        Right$("0" & CStr(seconds), 2)
+End Function
+
+Public Function FormatElapsedPrefix() As String
+    FormatElapsedPrefix = "[経過時間:" & FormatElapsedTime() & "]"
 End Function

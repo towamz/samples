@@ -60,3 +60,12 @@ End Property
 
 Public Property Let EndLabel(ByVal Value As String)
 End Property
+
+Public Property Get StartTimestamp() As Date
+End Property
+
+Public Function GetElapsedSeconds() As Double
+End Function
+
+Public Function FormatElapsedTime() As String
+End Function
