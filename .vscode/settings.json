@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^python3 - <<'PY'\nimport json, os\np=os\\.path\\.expanduser\\('~/\\.config/Code/User/workspaceStorage/3a0580a59e3176429f75777601eb2c09/chatSessions/777dbf31-6d66-49fe-b25d-df9d3b6a1126\\.jsonl'\\)\nrequests=\\[\\]\nfor line in open\\(p,encoding='utf-8'\\):\n    o=json\\.loads\\(line\\)\n    if o\\.get\\('kind'\\)==0:\n        v=o\\.get\\('v'\\)\n        if isinstance\\(v,dict\\) and isinstance\\(v\\.get\\('requests'\\),list\\):\n            requests=v\\['requests'\\]\n    elif o\\.get\\('kind'\\)==2:\n        k=o\\.get\\('k'\\)\n        v=o\\.get\\('v'\\)\n        if k==\\['requests'\\] and isinstance\\(v,list\\):\n            requests=v\nprint\\('requests',len\\(requests\\)\\)\nfor i,r in enumerate\\(requests\\[-5:\\],len\\(requests\\)-4\\):\n    print\\(i,r\\.keys\\(\\)\\)\n    print\\(repr\\(r\\.get\\('message',\\{\\}\\)\\.get\\('text',''\\)\\[:200\\]\\)\\)\nPY$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

@@ -17,6 +17,7 @@ Private Declare Function WideCharToMultiByte Lib "kernel32" ( _
 Private Const UTF8_CODE_PAGE As Long = 65001
 
 Private State As LoggerState
+Private TextFileStream As Object
 
 Private Type TTextLogger
     TargetTextFilePath As String
@@ -119,39 +120,64 @@ Private Sub ILogger_Prepare()
     this.ResolvedTextFilePath = ResolveTextFilePath(this.TargetTextFilePath)
     ValidateTextFilePath this.ResolvedTextFilePath
 
+    Set TextFileStream = CreateObject("ADODB.Stream")
+
+    On Error GoTo OpenError
+    TextFileStream.Type = 1
+    TextFileStream.Open
+
+    If Len(Dir$(this.ResolvedTextFilePath)) > 0 Then
+        TextFileStream.LoadFromFile this.ResolvedTextFilePath
+    End If
+
+    TextFileStream.Position = TextFileStream.Size
     State.Prepare
+    Exit Sub
+
+OpenError:
+    If Not TextFileStream Is Nothing Then
+        If TextFileStream.State <> 0 Then TextFileStream.Close
+    End If
+    Set TextFileStream = Nothing
+    Err.Raise vbObjectError + 1018, "TextLogger.Prepare", "テキストファイルを開けませんでした。"
 End Sub
 
 Private Sub ILogger_Dispose()
+    If Not TextFileStream Is Nothing Then
+        On Error GoTo CloseError
+        TextFileStream.SaveToFile this.ResolvedTextFilePath, 2
+        TextFileStream.Close
+        Set TextFileStream = Nothing
+    End If
+
     State.Dispose
     this.ResolvedTextFilePath = ""
+    Exit Sub
+
+CloseError:
+    If TextFileStream.State <> 0 Then TextFileStream.Close
+    Set TextFileStream = Nothing
+    State.Dispose
+    this.ResolvedTextFilePath = ""
+    Err.Raise vbObjectError + 1019, "TextLogger.Dispose", "テキストファイルを閉じられませんでした。"
 End Sub
 
 Private Sub WriteLine(ByVal LineText As String)
     Dim utf8Bytes() As Byte
-    Dim output As Object
 
     EnsurePrepared
-    utf8Bytes = GetUtf8Bytes(LineText & vbCrLf)
 
-    Set output = CreateObject("ADODB.Stream")
-
-    On Error GoTo WriteError
-    output.Type = 1
-    output.Open
-
-    If Len(Dir$(this.ResolvedTextFilePath)) > 0 Then
-        output.LoadFromFile this.ResolvedTextFilePath
+    If TextFileStream Is Nothing Then
+        Err.Raise vbObjectError + 1018, "TextLogger.WriteLine", "テキストファイルが開かれていません。"
     End If
 
-    output.Position = output.Size
-    output.Write utf8Bytes
-    output.SaveToFile this.ResolvedTextFilePath, 2
-    output.Close
+    utf8Bytes = GetUtf8Bytes(LineText & vbCrLf)
+
+    On Error GoTo WriteError
+    TextFileStream.Write utf8Bytes
     Exit Sub
 
 WriteError:
-    If output.State <> 0 Then output.Close
     Err.Raise vbObjectError + 1016, "TextLogger.WriteLine", "テキストファイルへの書き込みに失敗しました。"
 End Sub
 
