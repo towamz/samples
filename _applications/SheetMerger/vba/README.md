@@ -1,4 +1,4 @@
-# BookMerger（VBA版）
+# SheetMerger（VBA版）
 
 複数のExcelブックに分散した指定シートを、Excel VBAで1つのブックにまとめます。
 
@@ -18,31 +18,31 @@
 ### ソースから試す場合
 
 1. このリポジトリをダウンロードするか、クローンします。
-2. `BookMerger/vba/` の `BookMerger.cls` をExcelのVBEへインポートします。
-3. 同フォルダの `BookMergerRun.bas` をインポートします。
-4. `BookMergerRun` の `RunBookMerger` を実行します。
+2. `SheetMerger/vba/` の `SheetMerger.cls` をExcelのVBEへインポートします。
+3. 同フォルダの `SheetMergerRun.bas` をインポートします。
+4. `SheetMergerRun` の `RunSheetMerger` を実行します。
 
 デモ用ブックを作成する場合は、インポート先のブックをマクロ有効ブック(`.xlsm`)として保存してください。
 
 ### 自分のブックに取り込む場合
 
 1. VBE（`Alt + F11`）を開きます。
-2. 「ファイル」→「ファイルのインポート」で、`BookMerger.cls` を取り込みます。
-3. 必要に応じて `BookMergerRun.bas` もインポートします。
+2. 「ファイル」→「ファイルのインポート」で、`SheetMerger.cls` を取り込みます。
+3. 必要に応じて `SheetMergerRun.bas` もインポートします。
 
 ソースファイルの文字コードはShift-JIS（VBEの標準）です。テキストエディタで開く場合は文字コードを指定してください。
 
 ## 使い方
 
 ```vba
-Sub RunBookMerger()
-    Dim BMR As New BookMerger
+Sub RunSheetMerger()
+    Dim SMR As New SheetMerger
 
-    BMR.TargetFolderPath = "..\sample-data"    'このブックのフォルダからの相対パス
-    BMR.FilePattern = "*.xlsx"
-    BMR.WsDataName = "データ"
-    BMR.WbMergePath = "取りまとめ.xlsx"         'このブックと同じフォルダに作成する
-    BMR.MergeSheets
+    SMR.TargetFolderPath = "..\sample-data"    'このブックのフォルダからの相対パス
+    SMR.FilePattern = "*.xlsx"
+    SMR.WsDataName = "データ"
+    SMR.WbMergePath = "取りまとめ.xlsx"         'このブックと同じフォルダに作成する
+    SMR.MergeSheets
 End Sub
 ```
 
@@ -55,16 +55,16 @@ End Sub
 フォルダを検索する代わりに、フルパスを入れた `Collection` を渡せます。
 
 ```vba
-Sub RunBookMergerFromPaths()
-    Dim BMR As New BookMerger
+Sub RunSheetMergerFromPaths()
+    Dim SMR As New SheetMerger
     Dim paths As New Collection
 
     paths.Add "C:\work\data\売上_東京.xlsx"
     paths.Add "C:\work\data\売上_大阪.xlsx"
 
-    Set BMR.TargetFilePathsCollection = paths    'Collectionは Set で代入する
-    BMR.WsDataName = "データ"
-    BMR.MergeSheets
+    Set SMR.TargetFilePathsCollection = paths    'Collectionは Set で代入する
+    SMR.WsDataName = "データ"
+    SMR.MergeSheets
 End Sub
 ```
 
@@ -96,7 +96,7 @@ End Sub
 paths.Add "C:\work\data\売上_東京.xlsx"
 ```
 
-出力された `paths.Add` の行を、上の「ファイルを直接指定する場合」の `RunBookMergerFromPaths` に貼り付ければ、失敗したファイルだけをやり直せます。
+出力された `paths.Add` の行を、上の「ファイルを直接指定する場合」の `RunSheetMergerFromPaths` に貼り付ければ、失敗したファイルだけをやり直せます。
 
 指定した名前のシートがないブックは、失敗には含まれません。「対象シートなし」とだけ、ログに出力されます。
 
@@ -127,8 +127,8 @@ paths.Add "C:\work\data\売上_東京.xlsx"
 ```
 vba/
 ├─ README.md          このファイル
-├─ BookMerger.cls     本体(クラスモジュール)
-├─ BookMergerRun.bas  実行例(標準モジュール)
+├─ SheetMerger.cls     本体(クラスモジュール)
+├─ SheetMergerRun.bas  実行例(標準モジュール)
 └─ docs/images/       説明用の画像
 ```
 

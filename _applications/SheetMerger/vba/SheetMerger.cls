@@ -1,7 +1,7 @@
 Option Explicit
 
 '内部状態はthisにまとめる(フィールド名はプロパティ名と同名)
-Private Type TBookMerger
+Private Type TSheetMerger
     TargetFolderPath As String               '検索フォルダ
     FilePattern As String                    'ファイル名のワイルドカード(例: *.xlsx)
     TargetFilePathsCollection As Collection  '対象ファイルのフルパスを入れたCollection
@@ -12,14 +12,14 @@ Private Type TBookMerger
     WbMerge As Workbook                      'マージ先ブック
 End Type
 
-Private Enum EBookMergerError
+Private Enum ESheetMergerError
     FolderNotFound = vbObjectError + 1090
     NoFiles = vbObjectError + 1091
     MergeBookUnavailable = vbObjectError + 1092
     InvalidParams = vbObjectError + 1099
 End Enum
 
-Private this As TBookMerger
+Private this As TSheetMerger
 Private FSO As Object
 
 
@@ -37,7 +37,7 @@ Public Property Let TargetFolderPath(ByVal folderString As String)
     folderString = FSO.GetAbsolutePathName(folderString)
 
     If Not FSO.FolderExists(folderString) Then
-        RaiseError EBookMergerError.FolderNotFound, folderString
+        RaiseError ESheetMergerError.FolderNotFound, folderString
     End If
 
     this.TargetFolderPath = folderString
@@ -139,7 +139,7 @@ Public Sub MergeSheets()
     End If
 
     If filePaths.Count = 0 Then
-        RaiseError EBookMergerError.NoFiles
+        RaiseError ESheetMergerError.NoFiles
     End If
     '■■■■■1.データファイルのパスを取得終了■■■■■
 
@@ -218,7 +218,7 @@ Private Sub PrepareMergeBook()
         If Not wbOpened Is Nothing Then
             'すでに開いている場合は、そのブックを使う
             If StrComp(wbOpened.FullName, mergePath, vbTextCompare) <> 0 Then
-                RaiseError EBookMergerError.MergeBookUnavailable, "同名の別のブックが開いています: " & wbOpened.FullName
+                RaiseError ESheetMergerError.MergeBookUnavailable, "同名の別のブックが開いています: " & wbOpened.FullName
             End If
 
             Set this.WbMerge = wbOpened
@@ -228,7 +228,7 @@ Private Sub PrepareMergeBook()
             Set this.WbMerge = OpenBook(mergePath, False)
 
             If this.WbMerge Is Nothing Then
-                RaiseError EBookMergerError.MergeBookUnavailable, mergePath
+                RaiseError ESheetMergerError.MergeBookUnavailable, mergePath
             End If
 
         Else
@@ -244,7 +244,7 @@ Private Sub PrepareMergeBook()
             If errNum <> 0 Then
                 '保存できなかった新規ブックは、閉じて止める
                 wbNew.Close SaveChanges:=False
-                RaiseError EBookMergerError.MergeBookUnavailable, mergePath & "," & errDesc
+                RaiseError ESheetMergerError.MergeBookUnavailable, mergePath & "," & errDesc
             End If
 
             Set this.WbMerge = wbNew
@@ -253,7 +253,7 @@ Private Sub PrepareMergeBook()
 
     '読み取り専用のブックには、コピーしても保存できないので、ここで止める(どの場合にも共通)
     If this.WbMerge.ReadOnly Then
-        RaiseError EBookMergerError.MergeBookUnavailable, "読み取り専用で開かれています: " & this.WbMerge.FullName
+        RaiseError ESheetMergerError.MergeBookUnavailable, "読み取り専用で開かれています: " & this.WbMerge.FullName
     End If
 End Sub
 
@@ -374,7 +374,7 @@ Private Sub ValidateSettings()
 
     'エラーがあった場合はエラーを投げる
     If errString <> "" Then
-        RaiseError EBookMergerError.InvalidParams, errString
+        RaiseError ESheetMergerError.InvalidParams, errString
     End If
 End Sub
 
@@ -509,15 +509,15 @@ Private Function UniqueSheetName(ByVal wb As Workbook, ByVal baseName As String)
 End Function
 
 'エラー番号に対応するメッセージ(エラーを追加するときはCaseを足す)
-Private Function ErrMessage(ByVal code As EBookMergerError) As String
+Private Function ErrMessage(ByVal code As ESheetMergerError) As String
     Select Case code
-        Case EBookMergerError.FolderNotFound
+        Case ESheetMergerError.FolderNotFound
             ErrMessage = "指定されたフォルダが存在しません"
-        Case EBookMergerError.NoFiles
+        Case ESheetMergerError.NoFiles
             ErrMessage = "対象のデータファイルがありません"
-        Case EBookMergerError.MergeBookUnavailable
+        Case ESheetMergerError.MergeBookUnavailable
             ErrMessage = "マージ先ブックを使用できません"
-        Case EBookMergerError.InvalidParams
+        Case ESheetMergerError.InvalidParams
             ErrMessage = "パラメータの指定が間違っています。"
         Case Else
             ErrMessage = "不明なエラーです"
@@ -525,11 +525,11 @@ Private Function ErrMessage(ByVal code As EBookMergerError) As String
 End Function
 
 'エラーを発生させる(detailは補足情報で、あればメッセージの後ろに付ける)
-Private Sub RaiseError(ByVal code As EBookMergerError, Optional ByVal detail As String = "")
+Private Sub RaiseError(ByVal code As ESheetMergerError, Optional ByVal detail As String = "")
     Dim msg As String
 
     msg = ErrMessage(code)
     If detail <> "" Then msg = msg & vbCrLf & vbCrLf & detail
 
-    Err.Raise code, "BookMerger", msg
+    Err.Raise code, "SheetMerger", msg
 End Sub

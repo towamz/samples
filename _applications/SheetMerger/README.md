@@ -1,4 +1,4 @@
-# BookMerger
+# SheetMerger
 
 フォルダにある複数のExcelブックから、指定した名前のシートを集めて、1つのブックにまとめるツールです。
 
@@ -84,7 +84,7 @@ Excelが作る一時ファイル(`~$` で始まるファイル)は、対象か�
 ## フォルダ構成
 
 ```
-BookMerger/
+SheetMerger/
 ├─ README.md          このファイル(共通の説明)
 ├─ sample-data/       ダミーのデータブック(どの言語でも共通の入力)
 ├─ docs/images/       説明用の画像

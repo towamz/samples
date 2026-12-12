@@ -4,7 +4,7 @@
 
 ## Projects
 
-### [BookMerger](BookMerger/)
+### [SheetMerger](SheetMerger/)
 
 複数のExcelブックに分散している同名シートを、1つのブックに集約するVBAツールです。
 
@@ -14,7 +14,7 @@
 - コピー失敗ファイルの記録と再実行用ログ出力
 - Windows版Excel / VBA
 
-[使い方](BookMerger/vba/README.md) | [共通仕様](BookMerger/README.md)
+[使い方](SheetMerger/vba/README.md) | [共通仕様](SheetMerger/README.md)
 
 ## 開発スキル
 
